@@ -71,7 +71,7 @@ calipers stops with status 2 when any package has a type error, because cohesion
 | `-config` | `calipers.json` if present | Configuration file. |
 | `-max-cyclomatic` | 10 | Threshold for cyclomatic complexity. |
 | `-max-cognitive` | 15 | Threshold for cognitive complexity. |
-| `-max-lcom4` | 1 | Threshold for LCOM4. |
+| `-max-lcom4` | 1 | Threshold for LCOM4. A type over the threshold is a violation only when it is [splittable](#lcom4-cohesion). |
 | `-max-cbo` | not checked | Threshold for CBO. |
 | `-max-instability` | not checked | Threshold for instability. |
 | `-max-distance` | not checked | Threshold for the distance from the main sequence. |
@@ -93,7 +93,8 @@ calipers reads `calipers.json` from the working directory when the file exists. 
     "distance": 0.7
   },
   "cohesion": {
-    "noEdgeTypes": ["sync.Mutex", "sync.RWMutex", "log/slog.Logger"]
+    "noEdgeTypes": ["sync.Mutex", "sync.RWMutex", "log/slog.Logger"],
+    "minComponentMethods": 2
   }
 }
 ```
@@ -146,7 +147,7 @@ LCOM4 is measured for each named struct type that has methods. calipers builds a
 - Both access the same field of the type.
 - One calls the other or refers to it as a method value.
 
-LCOM4 is the number of connected components of the graph. A value of 1 means that the methods form one unit. A value of 2 or more means that the type has groups of methods that share no state, so it may be splittable.
+LCOM4 is the number of connected components of the graph. A value of 1 means that the methods form one unit. A value of 2 or more means that the type has groups of methods that share no state, so it may be possible to split it.
 
 Access through any value of the type counts, not only through the receiver. Access through an embedded field, including a promoted field or method, counts as access to the embedded field.
 
@@ -154,11 +155,30 @@ Applied without adjustment, LCOM4 reports many types that nobody would split. ca
 
 | Rule | What it does | Why |
 |---|---|---|
-| Accessors | A method is removed when its body is one `return` statement that uses the type, or one assignment of a parameter to a field. A call to an accessor counts as a use of everything the accessor uses. | A method that only reads or sets state would otherwise form a component by itself, which gives a DTO one component per field. |
+| Accessors | A method is removed when its body is one `return` statement that uses the type, or one assignment of a parameter to a field. A call to an accessor counts as a use of everything the accessor uses. A removed accessor still connects the methods that access its fields: `avail() int { return f.max - f.used }` connects the methods that use `max` with those that use `used`. | A method that only reads or sets state would otherwise form a component by itself, which gives a DTO one component per field. |
 | Methods without fields | A connected component in which no method accesses a field is removed. | Such methods use none of the state of the type. An `Error()` method that returns a fixed string is an example. |
 | Fields that create no edge | Access to a `sync.Mutex` or `sync.RWMutex` field creates no edge. `cohesion.noEdgeTypes` in the configuration file replaces this list. | When every method locks the same mutex, all methods would be connected, and a splittable type would be missed. |
 
 A type with fewer than two methods left in the graph is not measured. The JSON output lists every removed method with the reason.
+
+A type is splittable when at least two of its components have two or more methods. An LCOM4 above the threshold is a violation only when the type is splittable. The table shows the LCOM4 of every measured type and marks only the violations with `!`.
+
+```go
+type File struct {
+	sections []Section
+	closer   io.Closer
+}
+
+func (f *File) Section(name string) *Section { ... } // uses sections
+func (f *File) Symbols() []Symbol            { ... } // uses sections
+func (f *File) Close() error {
+	err := f.closer.Close()
+	f.closer = nil
+	return err
+}
+```
+
+This type has an LCOM4 of 2, and `Close` is a component of one method. Nobody would move `Close` to a type of its own, so calipers does not report the type. `cohesion.minComponentMethods` in the configuration file changes the required number of methods, and a value of 1 reports every type over the threshold.
 
 ### Coupling between packages
 
@@ -212,7 +232,7 @@ A function over a complexity threshold lists each element that adds to the value
 }
 ```
 
-A type over the LCOM4 threshold lists its connected components. Each component is a candidate for a separate type: its methods and the fields they use can move together. `sharedFields` lists the accessed fields that create no edge, such as a mutex, which every new type would need.
+`splittable` is present when LCOM4 is 2 or more. A splittable type over the LCOM4 threshold lists its connected components. Each component is a candidate for a separate type: its methods and the fields they use can move together. `sharedFields` lists the accessed fields that create no edge, such as a mutex, which every new type would need.
 
 ```json
 {
@@ -220,6 +240,7 @@ A type over the LCOM4 threshold lists its connected components. Each component i
   "package": "example.com/violations",
   "pos": "types.go:9",
   "lcom4": 2,
+  "splittable": true,
   "components": [
     {
       "methods": [
@@ -255,8 +276,13 @@ Then ask the agent to read `calipers.json`, refactor the first violation by foll
 ## Limitations
 
 - **Go version.** calipers reads the export data that the installed Go toolchain writes, through `golang.org/x/tools`. A calipers binary built with an older `golang.org/x/tools` cannot analyze code with a newer Go release and fails with an "export data version" error. Reinstalling calipers with a current `golang.org/x/tools` fixes this. This release uses v0.53.0, which was tested with Go 1.27.3.
-- **Cohesion still needs judgment.** On the Go 1.27.3 standard library, calipers measures 885 structs and reports 63 with an LCOM4 of 2 or more. In 11 of them a second component has two or more methods; `net/textproto.Pipeline`, whose request methods and response methods share no field, is an example. In the other 52, every extra component is a single method. A common cause is a field that a constructor function sets and one method uses, which calipers cannot connect because it looks only at methods. Those 52 types are unlikely to need splitting. This grouping comes from the structure of the components and a sample of the methods; the types were not judged one by one. Read the component sizes in the fix plan before acting on an LCOM4 violation.
-- **Accessor rule.** Because single-`return` methods are removed from the graph, a type whose separate parts consist of such methods is not reported.
+- **Cohesion still needs judgment.** On the Go 1.27.3 standard library, calipers measures 885 structs. 59 have an LCOM4 of 2 or more, and calipers reports the 11 that are splittable. `net/textproto.Pipeline`, whose request methods and response methods share no field, is one of the 11. In the other 48, every extra component is a single method, for one of three reasons:
+  - Another type in the same package reads or writes the field directly, as `crypto/tls.Conn` does with `halfConn.err`.
+  - The type holds independent options and each method reads one of them, as in `testing/quick.Config`.
+  - The methods are independent. `seen` and `seenLossy` of `internal/bisect.dedup` are two implementations with separate state. calipers reports such a type only when `cohesion.minComponentMethods` is 1.
+
+  The first reason can also make a reported type a false positive, because calipers looks only at the methods of the type itself. Before splitting a type, check how the rest of the package uses the fields of each component.
+- **Accessor rule.** Because single-`return` methods are removed from the graph, a type whose separate parts consist of such methods is not reported. A single-`return` method that uses every field, such as a `String` method, connects all of them.
 - **Recursion.** Only recursion inside one package is detected.
 - **Out of scope.** calipers analyzes Go only. It does not produce HTML reports or SARIF, does not limit analysis to a diff, and is not a `go vet` or golangci-lint plugin.
 
