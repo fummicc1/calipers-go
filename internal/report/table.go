@@ -11,7 +11,7 @@ import (
 
 const (
 	violationMark = "!"
-	noMark        = ""
+	noMark        = " "
 	missingText   = "-"
 	ratioFormat   = "%.2f"
 
@@ -26,7 +26,7 @@ const (
 func WriteTable(w io.Writer, result Result, violations []Violation, thresholds config.Thresholds) error {
 	out := &tableWriter{w: w}
 	if result.Areas.Complexity {
-		out.section("FUNCTIONS", "", "FUNCTION", "CYCLOMATIC", "COGNITIVE", "POSITION")
+		out.section("FUNCTIONS", noMark, "FUNCTION", "CYCLOMATIC", "COGNITIVE", "POSITION")
 		for _, fn := range result.Functions {
 			marked := violates(float64(fn.Cyclomatic), true, thresholds, MetricCyclomatic) ||
 				violates(float64(fn.Cognitive), true, thresholds, MetricCognitive)
@@ -35,7 +35,7 @@ func WriteTable(w io.Writer, result Result, violations []Violation, thresholds c
 		out.flush()
 	}
 	if result.Areas.Cohesion || result.Areas.Coupling {
-		out.section("TYPES", "", "TYPE", "LCOM4", "CBO", "POSITION")
+		out.section("TYPES", noMark, "TYPE", "LCOM4", "CBO", "POSITION")
 		for _, entry := range result.Types {
 			lcom4, hasLCOM4 := typeValue(entry, MetricLCOM4)
 			cbo, hasCBO := typeValue(entry, MetricCBO)
@@ -45,7 +45,7 @@ func WriteTable(w io.Writer, result Result, violations []Violation, thresholds c
 		out.flush()
 	}
 	if result.Areas.Coupling {
-		out.section("PACKAGES", "", "PACKAGE", "CA", "CE", "CE(EXT)", "I", "A", "D")
+		out.section("PACKAGES", noMark, "PACKAGE", "CA", "CE", "CE(EXT)", "I", "A", "D")
 		for _, pkg := range result.Packages {
 			instability, hasInstability := packageValue(pkg, MetricInstability)
 			distance, hasDistance := packageValue(pkg, MetricDistance)
