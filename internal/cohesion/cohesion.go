@@ -12,10 +12,11 @@ import (
 )
 
 const (
-	// ReasonNoField marks a method that is related to no field and no other
-	// method of its type.
+	// ReasonNoField marks a method in a connected component that accesses no
+	// field, other than fields that create no edge.
 	ReasonNoField = "touches no field"
-	// ReasonAccessor marks a method that only returns or only sets one field.
+	// ReasonAccessor marks a method whose body is a single return statement
+	// or a single assignment of a parameter to a field.
 	ReasonAccessor = "accessor"
 
 	minMeasuredMethods = 2
@@ -103,26 +104,33 @@ func (a *typeAnalysis) run(decls []*ast.FuncDecl) Type {
 
 	result := Type{Name: a.owner.Name(), Package: a.pkg.Path, Pos: a.pkg.Position(a.owner.Pos())}
 
-	accessors := make(map[string]int)
+	accessors := make(map[string]*usage)
 	var candidates []*usage
 	for _, decl := range decls {
-		if field, ok := a.accessorField(decl); ok {
-			accessors[decl.Name.Name] = field
+		u := a.scan(decl)
+		if isAccessorBody(a.pkg, decl) && len(u.fields)+len(u.calls) > 0 {
+			accessors[decl.Name.Name] = u
 			result.Excluded = append(result.Excluded, Exclusion{Method: a.method(decl), Reason: ReasonAccessor})
 			continue
 		}
-		candidates = append(candidates, a.scan(decl))
+		candidates = append(candidates, u)
 	}
 	for _, u := range candidates {
-		for name := range u.calls {
-			if field, ok := accessors[name]; ok {
-				u.fields[field] = true
-				delete(u.calls, name)
-			}
-		}
+		inheritFromAccessors(u, accessors)
 	}
 
-	vertices := a.dropUnrelated(candidates, &result)
+	var vertices []*usage
+	var groups [][]*usage
+	for _, group := range a.connect(candidates) {
+		if !a.hasEdgeField(group) {
+			for _, u := range group {
+				result.Excluded = append(result.Excluded, Exclusion{Method: a.method(u.decl), Reason: ReasonNoField})
+			}
+			continue
+		}
+		groups = append(groups, group)
+		vertices = append(vertices, group...)
+	}
 	sort.Slice(result.Excluded, func(i, j int) bool { return result.Excluded[i].Method.Name < result.Excluded[j].Method.Name })
 	result.SharedFields = a.fieldNames(vertices, true)
 	if len(vertices) < minMeasuredMethods {
@@ -130,7 +138,13 @@ func (a *typeAnalysis) run(decls []*ast.FuncDecl) Type {
 	}
 
 	result.Measured = true
-	result.Components = a.components(vertices)
+	for _, group := range groups {
+		component := Component{Fields: a.fieldNames(group, false)}
+		for _, u := range group {
+			component.Methods = append(component.Methods, a.method(u.decl))
+		}
+		result.Components = append(result.Components, component)
+	}
 	result.LCOM4 = len(result.Components)
 	return result
 }
@@ -164,52 +178,48 @@ func (a *typeAnalysis) scan(decl *ast.FuncDecl) *usage {
 	return u
 }
 
-// accessorField reports the field that decl returns or sets when its body
-// does nothing else.
-func (a *typeAnalysis) accessorField(decl *ast.FuncDecl) (int, bool) {
+// isAccessorBody reports whether the body of decl is a single return
+// statement or a single assignment of a parameter to a field of the receiver.
+func isAccessorBody(pkg *load.Package, decl *ast.FuncDecl) bool {
 	if len(decl.Body.List) != 1 {
-		return 0, false
+		return false
 	}
-	fn, ok := a.pkg.Info.Defs[decl.Name].(*types.Func)
-	if !ok {
-		return 0, false
-	}
-	signature := fn.Signature()
 	switch stmt := decl.Body.List[0].(type) {
 	case *ast.ReturnStmt:
-		if len(stmt.Results) == 1 {
-			return a.receiverField(signature, stmt.Results[0])
-		}
+		return true
 	case *ast.AssignStmt:
-		if stmt.Tok == token.ASSIGN && len(stmt.Lhs) == 1 && len(stmt.Rhs) == 1 && a.isParameter(signature, stmt.Rhs[0]) {
-			return a.receiverField(signature, stmt.Lhs[0])
+		if stmt.Tok != token.ASSIGN || len(stmt.Lhs) != 1 || len(stmt.Rhs) != 1 {
+			return false
 		}
+		fn, ok := pkg.Info.Defs[decl.Name].(*types.Func)
+		if !ok {
+			return false
+		}
+		signature := fn.Signature()
+		return isParameter(pkg, signature, stmt.Rhs[0]) && isReceiverField(pkg, signature, stmt.Lhs[0])
 	}
-	return 0, false
+	return false
 }
 
-func (a *typeAnalysis) receiverField(signature *types.Signature, expr ast.Expr) (int, bool) {
+func isReceiverField(pkg *load.Package, signature *types.Signature, expr ast.Expr) bool {
 	selector, ok := ast.Unparen(expr).(*ast.SelectorExpr)
 	if !ok {
-		return 0, false
+		return false
 	}
 	base, ok := selector.X.(*ast.Ident)
-	if !ok || a.pkg.Info.Uses[base] != signature.Recv() {
-		return 0, false
+	if !ok || pkg.Info.Uses[base] != signature.Recv() {
+		return false
 	}
-	selection := a.pkg.Info.Selections[selector]
-	if selection == nil || selection.Kind() != types.FieldVal || len(selection.Index()) != 1 {
-		return 0, false
-	}
-	return selection.Index()[0], true
+	selection := pkg.Info.Selections[selector]
+	return selection != nil && selection.Kind() == types.FieldVal
 }
 
-func (a *typeAnalysis) isParameter(signature *types.Signature, expr ast.Expr) bool {
+func isParameter(pkg *load.Package, signature *types.Signature, expr ast.Expr) bool {
 	ident, ok := ast.Unparen(expr).(*ast.Ident)
 	if !ok {
 		return false
 	}
-	obj := a.pkg.Info.Uses[ident]
+	obj := pkg.Info.Uses[ident]
 	params := signature.Params()
 	for i := range params.Len() {
 		if params.At(i) == obj {
@@ -217,6 +227,36 @@ func (a *typeAnalysis) isParameter(signature *types.Signature, expr ast.Expr) bo
 		}
 	}
 	return false
+}
+
+// inheritFromAccessors replaces each call from u to an accessor with what
+// the accessor itself uses, following accessors that call other accessors.
+func inheritFromAccessors(u *usage, accessors map[string]*usage) {
+	visited := make(map[string]bool)
+	pending := make([]string, 0, len(u.calls))
+	for name := range u.calls {
+		pending = append(pending, name)
+	}
+	for len(pending) > 0 {
+		name := pending[len(pending)-1]
+		pending = pending[:len(pending)-1]
+		accessor, ok := accessors[name]
+		if !ok || visited[name] {
+			continue
+		}
+		visited[name] = true
+		delete(u.calls, name)
+		for field := range accessor.fields {
+			u.fields[field] = true
+		}
+		for callee := range accessor.calls {
+			if _, isAccessor := accessors[callee]; isAccessor {
+				pending = append(pending, callee)
+			} else if callee != u.decl.Name.Name {
+				u.calls[callee] = true
+			}
+		}
+	}
 }
 
 func (a *typeAnalysis) createsEdge(field int) bool {
@@ -227,51 +267,24 @@ func (a *typeAnalysis) createsEdge(field int) bool {
 	return !a.noEdge[declared.Pkg().Path()+"."+declared.Name()]
 }
 
-func (a *typeAnalysis) hasEdgeField(u *usage) bool {
-	for field := range u.fields {
-		if a.createsEdge(field) {
-			return true
+// hasEdgeField reports whether any of the methods accesses a field that
+// creates edges.
+func (a *typeAnalysis) hasEdgeField(group []*usage) bool {
+	for _, u := range group {
+		for field := range u.fields {
+			if a.createsEdge(field) {
+				return true
+			}
 		}
 	}
 	return false
 }
 
-// dropUnrelated removes the methods that have no edge-creating field and no
-// call relation with another candidate, and records them in result.
-func (a *typeAnalysis) dropUnrelated(candidates []*usage, result *Type) []*usage {
-	names := make(map[string]bool, len(candidates))
-	for _, u := range candidates {
-		names[u.decl.Name.Name] = true
-	}
-	called := make(map[string]bool)
-	for _, u := range candidates {
-		for name := range u.calls {
-			if names[name] && name != u.decl.Name.Name {
-				called[name] = true
-			}
-		}
-	}
-
-	var vertices []*usage
-	for _, u := range candidates {
-		callsOther := false
-		for name := range u.calls {
-			if names[name] && name != u.decl.Name.Name {
-				callsOther = true
-				break
-			}
-		}
-		if a.hasEdgeField(u) || callsOther || called[u.decl.Name.Name] {
-			vertices = append(vertices, u)
-			continue
-		}
-		result.Excluded = append(result.Excluded, Exclusion{Method: a.method(u.decl), Reason: ReasonNoField})
-	}
-	return vertices
-}
-
-func (a *typeAnalysis) components(vertices []*usage) []Component {
-	parent := make([]int, len(vertices))
+// connect groups the methods into connected components. Two methods are
+// connected when they access the same edge-creating field or when one calls
+// the other. The groups keep the order of the first method of each.
+func (a *typeAnalysis) connect(methods []*usage) [][]*usage {
+	parent := make([]int, len(methods))
 	for i := range parent {
 		parent[i] = i
 	}
@@ -284,12 +297,12 @@ func (a *typeAnalysis) components(vertices []*usage) []Component {
 	}
 	union := func(i, j int) { parent[find(i)] = find(j) }
 
-	byName := make(map[string]int, len(vertices))
-	for i, u := range vertices {
+	byName := make(map[string]int, len(methods))
+	for i, u := range methods {
 		byName[u.decl.Name.Name] = i
 	}
 	firstUser := make(map[int]int)
-	for i, u := range vertices {
+	for i, u := range methods {
 		for field := range u.fields {
 			if !a.createsEdge(field) {
 				continue
@@ -307,26 +320,20 @@ func (a *typeAnalysis) components(vertices []*usage) []Component {
 		}
 	}
 
-	groups := make(map[int][]*usage)
+	members := make(map[int][]*usage)
 	var roots []int
-	for i, u := range vertices {
+	for i, u := range methods {
 		root := find(i)
-		if _, seen := groups[root]; !seen {
+		if _, seen := members[root]; !seen {
 			roots = append(roots, root)
 		}
-		groups[root] = append(groups[root], u)
+		members[root] = append(members[root], u)
 	}
-
-	components := make([]Component, 0, len(roots))
+	groups := make([][]*usage, 0, len(roots))
 	for _, root := range roots {
-		members := groups[root]
-		component := Component{Fields: a.fieldNames(members, false)}
-		for _, u := range members {
-			component.Methods = append(component.Methods, a.method(u.decl))
-		}
-		components = append(components, component)
+		groups = append(groups, members[root])
 	}
-	return components
+	return groups
 }
 
 // fieldNames returns the sorted names of the fields that users access,

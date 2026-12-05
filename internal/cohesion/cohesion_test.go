@@ -67,6 +67,9 @@ func TestLCOM4(t *testing.T) {
 		{id: "CO-19", name: "co19", want: 1},
 		{id: "CO-20", name: "co20", want: 1},
 		{id: "CO-21", name: "co21", want: 1},
+		{id: "CO-22", name: "co22", want: 1},
+		{id: "CO-23", name: "co23", want: 1},
+		{id: "CO-24", name: "co24", want: 1},
 	}
 	for _, tt := range tests {
 		t.Run(tt.id, func(t *testing.T) {
@@ -173,6 +176,9 @@ func TestExcludedMethods(t *testing.T) {
 		{id: "CO-9", name: "co9", want: map[string]string{"A": ReasonAccessor, "B": ReasonAccessor}},
 		{id: "CO-11", name: "co11", want: map[string]string{"N": ReasonAccessor}},
 		{id: "CO-21", name: "co21", want: map[string]string{}},
+		{id: "CO-22", name: "co22", want: map[string]string{"IsZero": ReasonAccessor}},
+		{id: "CO-23", name: "co23", want: map[string]string{"positive": ReasonAccessor, "checked": ReasonAccessor}},
+		{id: "CO-24", name: "co24", want: map[string]string{"format": ReasonNoField, "emit": ReasonNoField}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.id, func(t *testing.T) {

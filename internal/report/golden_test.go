@@ -200,7 +200,7 @@ func TestTableMarksViolationsAndMissingValues(t *testing.T) {
 	}{
 		{id: "RP-2 violating function", prefix: "!  Tangled ", want: "tangled.go:3"},
 		{id: "RP-2 function within thresholds", prefix: "   Simple ", want: "tangled.go:34"},
-		{id: "RP-2 violating type", prefix: "!  Mixed ", want: "types.go:5"},
+		{id: "RP-2 violating type", prefix: "!  Mixed ", want: "types.go:9"},
 		{id: "RP-3 unmeasured LCOM4", prefix: "   Point ", want: " -  "},
 		{id: "RP-3 package without values", prefix: "   example.com/violations/isolated ", want: "-     -     -"},
 	}

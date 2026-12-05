@@ -49,8 +49,8 @@ func (c *co5) viaMethod() { c.bump() }
 
 type co6 struct{ x int }
 
-func (c *co6) own()                     { c.x++ }
-func (c *co6) fromOther(other *co6) int { return other.x + 1 }
+func (c *co6) own()                 { c.x++ }
+func (c *co6) fromOther(other *co6) { other.x-- }
 
 type co7 struct{ n int }
 
@@ -149,14 +149,18 @@ func (c *co15[T]) b2(v T) T {
 
 type co16 struct{ n int }
 
-func (c co16) read() int { return c.n + 1 }
-func (c *co16) write()   { c.n++ }
+func (c co16) read() int {
+	n := c.n
+	return n + 1
+}
+func (c *co16) write() { c.n++ }
 
 type co17 struct{ n int }
 
 func (c *co17) direct() { c.n++ }
 func (c *co17) viaLiteral() func() {
-	return func() { c.n++ }
+	increment := func() { c.n++ }
+	return increment
 }
 
 type co18 int
@@ -170,9 +174,12 @@ func (c *co19) inFirstFile() { c.n++ }
 
 type co20 struct{ n int }
 
-func (c *co20) N() int      { return c.n }
-func (c *co20) inc()        { c.n++ }
-func (c *co20) double() int { return c.N() * 2 }
+func (c *co20) N() int { return c.n }
+func (c *co20) inc()   { c.n++ }
+func (c *co20) double() int {
+	n := c.N()
+	return n * 2
+}
 
 type co21 struct{ a, b int }
 
@@ -186,3 +193,28 @@ func (c *co21) b1() {
 	c.helper()
 }
 func (c *co21) helper() {}
+
+type co22 struct{ n, m int }
+
+func (c *co22) inc()         { c.n++ }
+func (c *co22) dec()         { c.n-- }
+func (c *co22) IsZero() bool { return c.m == 0 }
+
+type co23 struct{ n int }
+
+func (c *co23) positive() bool { return c.n > 0 }
+func (c *co23) checked() bool  { return c.positive() }
+func (c *co23) inc()           { c.n++ }
+func (c *co23) guard() int {
+	if c.checked() {
+		return 1
+	}
+	return 0
+}
+
+type co24 struct{ n int }
+
+func (c *co24) inc()         { c.n++ }
+func (c *co24) dec()         { c.n-- }
+func (c *co24) format(v int) { c.emit(v + 1) }
+func (c *co24) emit(v int)   { _ = v }

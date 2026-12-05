@@ -143,70 +143,70 @@
     {
       "name": "Mixed.Increment",
       "package": "example.com/violations",
-      "pos": "types.go:10",
+      "pos": "types.go:14",
       "cyclomatic": 1,
       "cognitive": 0
     },
     {
       "name": "Mixed.Reset",
       "package": "example.com/violations",
-      "pos": "types.go:11",
+      "pos": "types.go:15",
       "cyclomatic": 1,
       "cognitive": 0
     },
     {
       "name": "Mixed.Rename",
       "package": "example.com/violations",
-      "pos": "types.go:12",
+      "pos": "types.go:16",
       "cyclomatic": 1,
       "cognitive": 0
     },
     {
       "name": "Mixed.Shout",
       "package": "example.com/violations",
-      "pos": "types.go:13",
+      "pos": "types.go:17",
       "cyclomatic": 1,
       "cognitive": 0
     },
     {
       "name": "Focused.Add",
       "package": "example.com/violations",
-      "pos": "types.go:17",
+      "pos": "types.go:24",
       "cyclomatic": 1,
       "cognitive": 0
     },
     {
       "name": "Focused.Subtract",
       "package": "example.com/violations",
-      "pos": "types.go:18",
+      "pos": "types.go:25",
       "cyclomatic": 1,
       "cognitive": 0
     },
     {
       "name": "Point.GetX",
       "package": "example.com/violations",
-      "pos": "types.go:22",
+      "pos": "types.go:29",
       "cyclomatic": 1,
       "cognitive": 0
     },
     {
       "name": "Point.GetY",
       "package": "example.com/violations",
-      "pos": "types.go:23",
+      "pos": "types.go:30",
       "cyclomatic": 1,
       "cognitive": 0
     },
     {
       "name": "Catalog.Add",
       "package": "example.com/violations",
-      "pos": "types.go:27",
+      "pos": "types.go:34",
       "cyclomatic": 1,
       "cognitive": 0
     },
     {
       "name": "Catalog.Len",
       "package": "example.com/violations",
-      "pos": "types.go:28",
+      "pos": "types.go:35",
       "cyclomatic": 1,
       "cognitive": 0
     },
@@ -222,18 +222,18 @@
     {
       "name": "Mixed",
       "package": "example.com/violations",
-      "pos": "types.go:5",
+      "pos": "types.go:9",
       "lcom4": 2,
       "components": [
         {
           "methods": [
             {
               "name": "Increment",
-              "pos": "types.go:10"
+              "pos": "types.go:14"
             },
             {
               "name": "Reset",
-              "pos": "types.go:11"
+              "pos": "types.go:15"
             }
           ],
           "fields": [
@@ -244,11 +244,11 @@
           "methods": [
             {
               "name": "Rename",
-              "pos": "types.go:12"
+              "pos": "types.go:16"
             },
             {
               "name": "Shout",
-              "pos": "types.go:13"
+              "pos": "types.go:17"
             }
           ],
           "fields": [
@@ -264,7 +264,7 @@
     {
       "name": "Focused",
       "package": "example.com/violations",
-      "pos": "types.go:15",
+      "pos": "types.go:22",
       "lcom4": 1,
       "cbo": {
         "internal": 0,
@@ -274,16 +274,16 @@
     {
       "name": "Point",
       "package": "example.com/violations",
-      "pos": "types.go:20",
+      "pos": "types.go:27",
       "excluded": [
         {
           "method": "GetX",
-          "pos": "types.go:22",
+          "pos": "types.go:29",
           "reason": "accessor"
         },
         {
           "method": "GetY",
-          "pos": "types.go:23",
+          "pos": "types.go:30",
           "reason": "accessor"
         }
       ],
@@ -295,8 +295,14 @@
     {
       "name": "Catalog",
       "package": "example.com/violations",
-      "pos": "types.go:25",
-      "lcom4": 1,
+      "pos": "types.go:32",
+      "excluded": [
+        {
+          "method": "Len",
+          "pos": "types.go:35",
+          "reason": "accessor"
+        }
+      ],
       "cbo": {
         "internal": 1,
         "external": 0,
@@ -329,7 +335,7 @@
       "ca": 0,
       "ce": {
         "internal": 1,
-        "external": 0
+        "external": 1
       },
       "instability": 1,
       "abstractness": 0,
@@ -338,7 +344,9 @@
         "internal": [
           "example.com/violations/store"
         ],
-        "external": []
+        "external": [
+          "strings"
+        ]
       }
     },
     {
@@ -382,14 +390,14 @@
     {
       "metric": "lcom4",
       "target": "example.com/violations.Mixed",
-      "pos": "types.go:5",
+      "pos": "types.go:9",
       "value": 2,
       "threshold": 1
     },
     {
       "metric": "cbo",
       "target": "example.com/violations.Catalog",
-      "pos": "types.go:25",
+      "pos": "types.go:32",
       "value": 1,
       "threshold": 0
     },

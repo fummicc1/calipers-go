@@ -1,6 +1,10 @@
 package violations
 
-import "example.com/violations/store"
+import (
+	"strings"
+
+	"example.com/violations/store"
+)
 
 type Mixed struct {
 	count int
@@ -10,7 +14,10 @@ type Mixed struct {
 func (m *Mixed) Increment()         { m.count++ }
 func (m *Mixed) Reset()             { m.count = 0 }
 func (m *Mixed) Rename(name string) { m.name = "renamed " + name }
-func (m *Mixed) Shout() string      { return m.name + "!" }
+func (m *Mixed) Shout() string {
+	m.name = strings.ToUpper(m.name)
+	return m.name
+}
 
 type Focused struct{ total int }
 
