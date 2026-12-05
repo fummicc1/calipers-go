@@ -44,11 +44,15 @@ type jsonIncrement struct {
 	Nesting int    `json:"nesting,omitempty"`
 }
 
+// cohesiveLCOM4 is the LCOM4 of a type whose methods form one component.
+const cohesiveLCOM4 = 1
+
 type jsonType struct {
 	Name         string          `json:"name"`
 	Package      string          `json:"package"`
 	Pos          string          `json:"pos"`
 	LCOM4        *int            `json:"lcom4,omitempty"`
+	Splittable   *bool           `json:"splittable,omitempty"`
 	Components   []jsonComponent `json:"components,omitempty"`
 	SharedFields []string        `json:"sharedFields,omitempty"`
 	Excluded     []jsonExcluded  `json:"excluded,omitempty"`
@@ -188,9 +192,12 @@ func typeJSON(entry TypeEntry, thresholds config.Thresholds) jsonType {
 		if c.Measured {
 			lcom4 := c.LCOM4
 			out.LCOM4 = &lcom4
+			if c.LCOM4 > cohesiveLCOM4 {
+				splittable := c.Splittable
+				out.Splittable = &splittable
+			}
 		}
-		value, ok := typeValue(entry, MetricLCOM4)
-		if violates(value, ok, thresholds, MetricLCOM4) {
+		if _, _, violated := typeExceeds(entry, thresholds, MetricLCOM4); violated {
 			out.SharedFields = c.SharedFields
 			for _, component := range c.Components {
 				item := jsonComponent{Methods: make([]jsonMethod, 0, len(component.Methods)), Fields: component.Fields}

@@ -95,6 +95,31 @@ func TestReadFileRejectsBadInput(t *testing.T) {
 	}
 }
 
+func TestMinComponentMethodsFromFile(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+		want    int
+	}{
+		{name: "absent keeps the default", content: `{}`, want: DefaultMinComponentMethods},
+		{name: "one reports every type over the threshold", content: `{"cohesion": {"minComponentMethods": 1}}`, want: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			file, err := ReadFile(writeFile(t, tt.content))
+			if err != nil {
+				t.Fatalf("ReadFile: %v", err)
+			}
+			if got := Resolve(file, Thresholds{}).MinComponentMethods; got != tt.want {
+				t.Errorf("minimum component methods = %d, want %d", got, tt.want)
+			}
+		})
+	}
+	if _, err := ReadFile(writeFile(t, `{"cohesion": {"minComponentMethods": 0}}`)); err == nil {
+		t.Error("a minimum below 1 is accepted")
+	}
+}
+
 func TestNoEdgeTypesFromFile(t *testing.T) {
 	tests := []struct {
 		name    string

@@ -64,14 +64,15 @@ func TestCheckSkipsMissingValues(t *testing.T) {
 	result := Result{
 		Types: []TypeEntry{
 			{Name: "Unmeasured", Package: "p", Cohesion: &cohesion.Type{Measured: false}},
-			{Name: "Split", Package: "p", Cohesion: &cohesion.Type{Measured: true, LCOM4: 2}},
+			{Name: "Split", Package: "p", Cohesion: &cohesion.Type{Measured: true, LCOM4: 2, Splittable: true}},
+			{Name: "OneStray", Package: "p", Cohesion: &cohesion.Type{Measured: true, LCOM4: 2}},
 		},
 		Packages: []coupling.Package{{Path: "isolated"}},
 	}
 	thresholds := config.Thresholds{LCOM4: ptr(1), Instability: ptr(0.0), Distance: ptr(0.0)}
 	got := Check(result, thresholds)
 	if len(got) != 1 || got[0].Target != "p.Split" {
-		t.Errorf("TH-9: violations = %+v, want only p.Split", got)
+		t.Errorf("TH-9: violations = %+v, want only p.Split: an unmeasured type and a type that is not splittable are skipped", got)
 	}
 }
 

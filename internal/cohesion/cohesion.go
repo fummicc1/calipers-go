@@ -20,6 +20,7 @@ const (
 	ReasonAccessor = "accessor"
 
 	minMeasuredMethods = 2
+	minSplitParts      = 2
 )
 
 // Options adjusts how the graph is built.
@@ -27,6 +28,9 @@ type Options struct {
 	// NoEdgeTypes lists types, written as "import/path.Name", whose fields
 	// do not connect the methods that access them.
 	NoEdgeTypes []string
+	// MinComponentMethods is the number of methods a connected component
+	// needs to count as a part the type could be split into.
+	MinComponentMethods int
 }
 
 // Method identifies a method declaration.
@@ -56,8 +60,12 @@ type Type struct {
 
 	// Measured is false when fewer than two methods remain in the graph. In
 	// that case LCOM4 and Components are not set.
-	Measured   bool
-	LCOM4      int
+	Measured bool
+	LCOM4    int
+	// Splittable is true when at least two components have
+	// Options.MinComponentMethods methods or more. A type whose extra
+	// components are smaller is rarely worth splitting.
+	Splittable bool
 	Components []Component
 	// SharedFields are the accessed fields that create no edge.
 	SharedFields []string
@@ -79,7 +87,7 @@ func Analyze(pkg *load.Package, opts Options) []Type {
 		if !ok || len(methods[owner]) == 0 {
 			continue
 		}
-		analysis := &typeAnalysis{pkg: pkg, owner: owner, structType: structType, noEdge: noEdge}
+		analysis := &typeAnalysis{pkg: pkg, owner: owner, structType: structType, noEdge: noEdge, minComponentMethods: opts.MinComponentMethods}
 		results = append(results, analysis.run(methods[owner]))
 	}
 	return results
@@ -90,6 +98,8 @@ type typeAnalysis struct {
 	owner      *types.TypeName
 	structType *types.Struct
 	noEdge     map[string]bool
+
+	minComponentMethods int
 }
 
 // usage is what one method does with its own type.
@@ -118,10 +128,15 @@ func (a *typeAnalysis) run(decls []*ast.FuncDecl) Type {
 	for _, u := range candidates {
 		inheritFromAccessors(u, accessors)
 	}
+	bridges := make([]*usage, 0, len(accessors))
+	for _, u := range accessors {
+		inheritFromAccessors(u, accessors)
+		bridges = append(bridges, u)
+	}
 
 	var vertices []*usage
 	var groups [][]*usage
-	for _, group := range a.connect(candidates) {
+	for _, group := range a.connect(candidates, bridges) {
 		if !a.hasEdgeField(group) {
 			for _, u := range group {
 				result.Excluded = append(result.Excluded, Exclusion{Method: a.method(u.decl), Reason: ReasonNoField})
@@ -146,6 +161,13 @@ func (a *typeAnalysis) run(decls []*ast.FuncDecl) Type {
 		result.Components = append(result.Components, component)
 	}
 	result.LCOM4 = len(result.Components)
+	parts := 0
+	for _, component := range result.Components {
+		if len(component.Methods) >= a.minComponentMethods {
+			parts++
+		}
+	}
+	result.Splittable = parts >= minSplitParts
 	return result
 }
 
@@ -282,8 +304,11 @@ func (a *typeAnalysis) hasEdgeField(group []*usage) bool {
 
 // connect groups the methods into connected components. Two methods are
 // connected when they access the same edge-creating field or when one calls
-// the other. The groups keep the order of the first method of each.
-func (a *typeAnalysis) connect(methods []*usage) [][]*usage {
+// the other. A bridge is an accessor: it is not a vertex, but it connects the
+// methods that access its fields or that it calls, because removing it must
+// not separate state that it relates. The groups keep the order of the first
+// method of each.
+func (a *typeAnalysis) connect(methods, bridges []*usage) [][]*usage {
 	parent := make([]int, len(methods))
 	for i := range parent {
 		parent[i] = i
@@ -316,6 +341,25 @@ func (a *typeAnalysis) connect(methods []*usage) [][]*usage {
 		for name := range u.calls {
 			if j, ok := byName[name]; ok {
 				union(i, j)
+			}
+		}
+	}
+	for _, bridge := range bridges {
+		anchor := -1
+		link := func(i int) {
+			if anchor < 0 {
+				anchor = i
+			}
+			union(i, anchor)
+		}
+		for field := range bridge.fields {
+			if first, ok := firstUser[field]; ok {
+				link(first)
+			}
+		}
+		for name := range bridge.calls {
+			if i, ok := byName[name]; ok {
+				link(i)
 			}
 		}
 	}

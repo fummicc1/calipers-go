@@ -168,6 +168,17 @@ func exceeds(value float64, hasValue bool, thresholds config.Thresholds, metric 
 	return limit, true
 }
 
+// typeExceeds is exceeds for a type. LCOM4 is a violation only when the type
+// is splittable, so that a single unrelated method does not report a type.
+func typeExceeds(entry TypeEntry, thresholds config.Thresholds, metric Metric) (value, limit float64, violated bool) {
+	value, ok := typeValue(entry, metric)
+	limit, violated = exceeds(value, ok, thresholds, metric)
+	if metric == MetricLCOM4 && violated && !entry.Cohesion.Splittable {
+		return value, 0, false
+	}
+	return value, limit, violated
+}
+
 // Check returns the violations in result, in the order functions, types,
 // packages.
 func Check(result Result, thresholds config.Thresholds) []Violation {
@@ -183,8 +194,7 @@ func Check(result Result, thresholds config.Thresholds) []Violation {
 	}
 	for _, entry := range result.Types {
 		for _, metric := range []Metric{MetricLCOM4, MetricCBO} {
-			value, ok := typeValue(entry, metric)
-			if limit, violated := exceeds(value, ok, thresholds, metric); violated {
+			if value, limit, violated := typeExceeds(entry, thresholds, metric); violated {
 				pos := entry.Pos
 				violations = append(violations, Violation{Metric: metric, Target: entry.Package + "." + entry.Name, Pos: &pos, Value: value, Threshold: limit})
 			}

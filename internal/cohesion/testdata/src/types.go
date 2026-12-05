@@ -218,3 +218,15 @@ func (c *co24) inc()         { c.n++ }
 func (c *co24) dec()         { c.n-- }
 func (c *co24) format(v int) { c.emit(v + 1) }
 func (c *co24) emit(v int)   { _ = v }
+
+type co25 struct{ a, b int }
+
+func (c *co25) incA()    { c.a++ }
+func (c *co25) incB()    { c.b++ }
+func (c *co25) sum() int { return c.a + c.b }
+
+type co26 struct{ a, b int }
+
+func (c *co26) a1() { c.a++ }
+func (c *co26) a2() { c.a-- }
+func (c *co26) b1() { c.b++ }

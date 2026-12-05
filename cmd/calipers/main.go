@@ -91,7 +91,7 @@ func measure(opts options, stdout io.Writer) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	result := analysis.Run(set, opts.areas, cohesion.Options{NoEdgeTypes: cfg.NoEdgeTypes})
+	result := analysis.Run(set, opts.areas, cohesion.Options{NoEdgeTypes: cfg.NoEdgeTypes, MinComponentMethods: cfg.MinComponentMethods})
 	violations := report.Check(result, cfg.Thresholds)
 	if opts.sortBy != "" {
 		if err := report.Sort(&result, opts.sortBy, opts.top); err != nil {

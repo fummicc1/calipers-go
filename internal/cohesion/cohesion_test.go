@@ -15,7 +15,9 @@ const (
 	rwMutexType = "sync.RWMutex"
 )
 
-var defaultOptions = Options{NoEdgeTypes: []string{mutexType, rwMutexType}}
+const minComponentMethods = 2
+
+var defaultOptions = Options{NoEdgeTypes: []string{mutexType, rwMutexType}, MinComponentMethods: minComponentMethods}
 
 var loadFixture = sync.OnceValues(func() (*load.Set, error) {
 	return load.Load(load.Options{Dir: fixtureDir, Patterns: []string{"./..."}})
@@ -70,6 +72,8 @@ func TestLCOM4(t *testing.T) {
 		{id: "CO-22", name: "co22", want: 1},
 		{id: "CO-23", name: "co23", want: 1},
 		{id: "CO-24", name: "co24", want: 1},
+		{id: "CO-25", name: "co25", want: 1},
+		{id: "CO-26", name: "co26", want: 2},
 	}
 	for _, tt := range tests {
 		t.Run(tt.id, func(t *testing.T) {
@@ -82,6 +86,29 @@ func TestLCOM4(t *testing.T) {
 			}
 			if typ.LCOM4 != tt.want {
 				t.Errorf("LCOM4 of %s = %d, want %d", tt.name, typ.LCOM4, tt.want)
+			}
+		})
+	}
+}
+
+func TestSplittable(t *testing.T) {
+	tests := []struct {
+		id   string
+		name string
+		min  int
+		want bool
+	}{
+		{id: "CO-27 two components of two methods", name: "co2", min: minComponentMethods, want: true},
+		{id: "CO-28 one extra method", name: "co26", min: minComponentMethods, want: false},
+		{id: "CO-29 minimum of one", name: "co26", min: 1, want: true},
+		{id: "CO-30 one component", name: "co1", min: 1, want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.id, func(t *testing.T) {
+			opts := defaultOptions
+			opts.MinComponentMethods = tt.min
+			if got := analyze(t, opts)[tt.name].Splittable; got != tt.want {
+				t.Errorf("Splittable of %s with minimum %d = %v, want %v", tt.name, tt.min, got, tt.want)
 			}
 		})
 	}

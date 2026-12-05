@@ -24,6 +24,12 @@ const (
 	DefaultMaxLCOM4      = 1
 )
 
+// DefaultMinComponentMethods keeps a type from being reported for LCOM4 when
+// every component but one is a single method. In the Go standard library
+// such a method is almost always tied to the rest of the type through code
+// that the method graph does not see, such as another type in the package.
+const DefaultMinComponentMethods = 2
+
 // DefaultNoEdgeTypes returns the types whose fields do not connect methods
 // in the cohesion graph.
 func DefaultNoEdgeTypes() []string {
@@ -69,13 +75,17 @@ type File struct {
 		// NoEdgeTypes replaces the default list when present. An empty list
 		// makes every field create edges.
 		NoEdgeTypes *[]string `json:"noEdgeTypes"`
+		// MinComponentMethods replaces DefaultMinComponentMethods. A value
+		// of 1 reports every type whose LCOM4 exceeds the threshold.
+		MinComponentMethods *int `json:"minComponentMethods"`
 	} `json:"cohesion"`
 }
 
 // Config is the resolved configuration of a run.
 type Config struct {
-	Thresholds  Thresholds
-	NoEdgeTypes []string
+	Thresholds          Thresholds
+	NoEdgeTypes         []string
+	MinComponentMethods int
 }
 
 // Default returns the configuration used when nothing is specified.
@@ -102,6 +112,9 @@ func ReadFile(path string) (File, error) {
 	if err := file.Thresholds.Validate(); err != nil {
 		return File{}, fmt.Errorf("%s: %w", path, err)
 	}
+	if n := file.Cohesion.MinComponentMethods; n != nil && *n < 1 {
+		return File{}, fmt.Errorf("%s: cohesion.minComponentMethods is less than 1: %d", path, *n)
+	}
 	return file, nil
 }
 
@@ -118,7 +131,11 @@ func Resolve(file File, flags Thresholds) Config {
 			Instability: first(flags.Instability, file.Thresholds.Instability),
 			Distance:    first(flags.Distance, file.Thresholds.Distance),
 		},
-		NoEdgeTypes: DefaultNoEdgeTypes(),
+		NoEdgeTypes:         DefaultNoEdgeTypes(),
+		MinComponentMethods: DefaultMinComponentMethods,
+	}
+	if file.Cohesion.MinComponentMethods != nil {
+		cfg.MinComponentMethods = *file.Cohesion.MinComponentMethods
 	}
 	if file.Cohesion.NoEdgeTypes != nil {
 		cfg.NoEdgeTypes = *file.Cohesion.NoEdgeTypes

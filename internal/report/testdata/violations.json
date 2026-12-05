@@ -224,6 +224,7 @@
       "package": "example.com/violations",
       "pos": "types.go:9",
       "lcom4": 2,
+      "splittable": true,
       "components": [
         {
           "methods": [

@@ -39,7 +39,8 @@ func WriteTable(w io.Writer, result Result, violations []Violation, thresholds c
 		for _, entry := range result.Types {
 			lcom4, hasLCOM4 := typeValue(entry, MetricLCOM4)
 			cbo, hasCBO := typeValue(entry, MetricCBO)
-			marked := violates(lcom4, hasLCOM4, thresholds, MetricLCOM4) || violates(cbo, hasCBO, thresholds, MetricCBO)
+			_, _, lowCohesion := typeExceeds(entry, thresholds, MetricLCOM4)
+			marked := lowCohesion || violates(cbo, hasCBO, thresholds, MetricCBO)
 			out.row(mark(marked), entry.Name, count(lcom4, hasLCOM4), count(cbo, hasCBO), entry.Pos.String())
 		}
 		out.flush()
