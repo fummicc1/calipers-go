@@ -1,0 +1,403 @@
+{
+  "version": 1,
+  "functions": [
+    {
+      "name": "Tangled",
+      "package": "example.com/violations",
+      "pos": "tangled.go:3",
+      "cyclomatic": 12,
+      "cognitive": 19,
+      "increments": {
+        "cyclomatic": [
+          {
+            "kind": "range",
+            "pos": "tangled.go:5",
+            "value": 1
+          },
+          {
+            "kind": "range",
+            "pos": "tangled.go:6",
+            "value": 1
+          },
+          {
+            "kind": "if",
+            "pos": "tangled.go:7",
+            "value": 1
+          },
+          {
+            "kind": "if",
+            "pos": "tangled.go:9",
+            "value": 1
+          },
+          {
+            "kind": "if",
+            "pos": "tangled.go:12",
+            "value": 1
+          },
+          {
+            "kind": "&&",
+            "pos": "tangled.go:12",
+            "value": 1
+          },
+          {
+            "kind": "if",
+            "pos": "tangled.go:14",
+            "value": 1
+          },
+          {
+            "kind": "||",
+            "pos": "tangled.go:14",
+            "value": 1
+          },
+          {
+            "kind": "case",
+            "pos": "tangled.go:22",
+            "value": 1
+          },
+          {
+            "kind": "case",
+            "pos": "tangled.go:24",
+            "value": 1
+          },
+          {
+            "kind": "if",
+            "pos": "tangled.go:28",
+            "value": 1
+          }
+        ],
+        "cognitive": [
+          {
+            "kind": "range",
+            "pos": "tangled.go:5",
+            "value": 1
+          },
+          {
+            "kind": "range",
+            "pos": "tangled.go:6",
+            "value": 2,
+            "nesting": 1
+          },
+          {
+            "kind": "if",
+            "pos": "tangled.go:7",
+            "value": 3,
+            "nesting": 2
+          },
+          {
+            "kind": "else if",
+            "pos": "tangled.go:9",
+            "value": 1
+          },
+          {
+            "kind": "else",
+            "pos": "tangled.go:11",
+            "value": 1
+          },
+          {
+            "kind": "if",
+            "pos": "tangled.go:12",
+            "value": 4,
+            "nesting": 3
+          },
+          {
+            "kind": "&&",
+            "pos": "tangled.go:12",
+            "value": 1
+          },
+          {
+            "kind": "else if",
+            "pos": "tangled.go:14",
+            "value": 1
+          },
+          {
+            "kind": "||",
+            "pos": "tangled.go:14",
+            "value": 1
+          },
+          {
+            "kind": "else",
+            "pos": "tangled.go:16",
+            "value": 1
+          },
+          {
+            "kind": "switch",
+            "pos": "tangled.go:21",
+            "value": 2,
+            "nesting": 1
+          },
+          {
+            "kind": "if",
+            "pos": "tangled.go:28",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "Simple",
+      "package": "example.com/violations",
+      "pos": "tangled.go:34",
+      "cyclomatic": 1,
+      "cognitive": 0
+    },
+    {
+      "name": "Mixed.Increment",
+      "package": "example.com/violations",
+      "pos": "types.go:10",
+      "cyclomatic": 1,
+      "cognitive": 0
+    },
+    {
+      "name": "Mixed.Reset",
+      "package": "example.com/violations",
+      "pos": "types.go:11",
+      "cyclomatic": 1,
+      "cognitive": 0
+    },
+    {
+      "name": "Mixed.Rename",
+      "package": "example.com/violations",
+      "pos": "types.go:12",
+      "cyclomatic": 1,
+      "cognitive": 0
+    },
+    {
+      "name": "Mixed.Shout",
+      "package": "example.com/violations",
+      "pos": "types.go:13",
+      "cyclomatic": 1,
+      "cognitive": 0
+    },
+    {
+      "name": "Focused.Add",
+      "package": "example.com/violations",
+      "pos": "types.go:17",
+      "cyclomatic": 1,
+      "cognitive": 0
+    },
+    {
+      "name": "Focused.Subtract",
+      "package": "example.com/violations",
+      "pos": "types.go:18",
+      "cyclomatic": 1,
+      "cognitive": 0
+    },
+    {
+      "name": "Point.GetX",
+      "package": "example.com/violations",
+      "pos": "types.go:22",
+      "cyclomatic": 1,
+      "cognitive": 0
+    },
+    {
+      "name": "Point.GetY",
+      "package": "example.com/violations",
+      "pos": "types.go:23",
+      "cyclomatic": 1,
+      "cognitive": 0
+    },
+    {
+      "name": "Catalog.Add",
+      "package": "example.com/violations",
+      "pos": "types.go:27",
+      "cyclomatic": 1,
+      "cognitive": 0
+    },
+    {
+      "name": "Catalog.Len",
+      "package": "example.com/violations",
+      "pos": "types.go:28",
+      "cyclomatic": 1,
+      "cognitive": 0
+    },
+    {
+      "name": "Standalone",
+      "package": "example.com/violations/isolated",
+      "pos": "isolated/isolated.go:3",
+      "cyclomatic": 1,
+      "cognitive": 0
+    }
+  ],
+  "types": [
+    {
+      "name": "Mixed",
+      "package": "example.com/violations",
+      "pos": "types.go:5",
+      "lcom4": 2,
+      "components": [
+        {
+          "methods": [
+            {
+              "name": "Increment",
+              "pos": "types.go:10"
+            },
+            {
+              "name": "Reset",
+              "pos": "types.go:11"
+            }
+          ],
+          "fields": [
+            "count"
+          ]
+        },
+        {
+          "methods": [
+            {
+              "name": "Rename",
+              "pos": "types.go:12"
+            },
+            {
+              "name": "Shout",
+              "pos": "types.go:13"
+            }
+          ],
+          "fields": [
+            "name"
+          ]
+        }
+      ],
+      "cbo": {
+        "internal": 0,
+        "external": 0
+      }
+    },
+    {
+      "name": "Focused",
+      "package": "example.com/violations",
+      "pos": "types.go:15",
+      "lcom4": 1,
+      "cbo": {
+        "internal": 0,
+        "external": 0
+      }
+    },
+    {
+      "name": "Point",
+      "package": "example.com/violations",
+      "pos": "types.go:20",
+      "excluded": [
+        {
+          "method": "GetX",
+          "pos": "types.go:22",
+          "reason": "accessor"
+        },
+        {
+          "method": "GetY",
+          "pos": "types.go:23",
+          "reason": "accessor"
+        }
+      ],
+      "cbo": {
+        "internal": 0,
+        "external": 0
+      }
+    },
+    {
+      "name": "Catalog",
+      "package": "example.com/violations",
+      "pos": "types.go:25",
+      "lcom4": 1,
+      "cbo": {
+        "internal": 1,
+        "external": 0,
+        "dependencies": [
+          {
+            "type": "example.com/violations/store.Record",
+            "internal": true,
+            "places": [
+              "field",
+              "signature",
+              "body"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Record",
+      "package": "example.com/violations/store",
+      "pos": "store/store.go:3",
+      "cbo": {
+        "internal": 0,
+        "external": 0
+      }
+    }
+  ],
+  "packages": [
+    {
+      "path": "example.com/violations",
+      "ca": 0,
+      "ce": {
+        "internal": 1,
+        "external": 0
+      },
+      "instability": 1,
+      "abstractness": 0,
+      "distance": 0,
+      "dependencies": {
+        "internal": [
+          "example.com/violations/store"
+        ],
+        "external": []
+      }
+    },
+    {
+      "path": "example.com/violations/isolated",
+      "ca": 0,
+      "ce": {
+        "internal": 0,
+        "external": 0
+      },
+      "instability": null,
+      "abstractness": null,
+      "distance": null
+    },
+    {
+      "path": "example.com/violations/store",
+      "ca": 1,
+      "ce": {
+        "internal": 0,
+        "external": 0
+      },
+      "instability": 0,
+      "abstractness": 0,
+      "distance": 1
+    }
+  ],
+  "violations": [
+    {
+      "metric": "cyclomatic",
+      "target": "example.com/violations.Tangled",
+      "pos": "tangled.go:3",
+      "value": 12,
+      "threshold": 10
+    },
+    {
+      "metric": "cognitive",
+      "target": "example.com/violations.Tangled",
+      "pos": "tangled.go:3",
+      "value": 19,
+      "threshold": 15
+    },
+    {
+      "metric": "lcom4",
+      "target": "example.com/violations.Mixed",
+      "pos": "types.go:5",
+      "value": 2,
+      "threshold": 1
+    },
+    {
+      "metric": "cbo",
+      "target": "example.com/violations.Catalog",
+      "pos": "types.go:25",
+      "value": 1,
+      "threshold": 0
+    },
+    {
+      "metric": "instability",
+      "target": "example.com/violations",
+      "value": 1,
+      "threshold": 0.5
+    }
+  ]
+}
