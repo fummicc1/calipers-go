@@ -126,3 +126,57 @@ func TestCyclomaticIncrementPositions(t *testing.T) {
 		}
 	}
 }
+
+func TestCognitive(t *testing.T) {
+	tests := []struct {
+		id   string
+		name string
+		want int
+	}{
+		{id: "CG-1", name: "cg1", want: 0},
+		{id: "CG-2", name: "cg2", want: 1},
+		{id: "CG-3", name: "cg3", want: 3},
+		{id: "CG-4", name: "cg4", want: 3},
+		{id: "CG-5", name: "cg5", want: 1},
+		{id: "CG-6", name: "cg6", want: 2},
+		{id: "CG-7", name: "cg7", want: 3},
+		{id: "CG-8", name: "cg8", want: 2},
+		{id: "CG-9", name: "cg9", want: 1},
+		{id: "CG-10", name: "cg10", want: 1},
+		{id: "CG-11", name: "cg11", want: 2},
+		{id: "CG-12", name: "cg12", want: 1},
+		{id: "CG-12", name: "cg13", want: 1},
+		{id: "CG-13", name: "cg14", want: 7},
+	}
+	for _, tt := range tests {
+		t.Run(tt.id+" "+tt.name, func(t *testing.T) {
+			if got := function(t, tt.name).Cognitive; got != tt.want {
+				t.Errorf("cognitive of %s = %d, want %d", tt.name, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestCognitiveEqualsIncrements(t *testing.T) {
+	for name, fn := range fixture(t) {
+		if want := total(fn.CognitiveIncrements); fn.Cognitive != want {
+			t.Errorf("IN-2: cognitive of %s = %d, increments give %d", name, fn.Cognitive, want)
+		}
+	}
+}
+
+func TestCognitiveNestingIsRecordedSeparately(t *testing.T) {
+	fn := function(t, "cg3")
+	want := []Increment{
+		{Kind: "range", Pos: load.Position{File: "cg.go", Line: lineOf(t, fn, "for _, x := range xs")}, Value: 1, Nesting: 0},
+		{Kind: "if", Pos: load.Position{File: "cg.go", Line: lineOf(t, fn, "if x > 0")}, Value: 2, Nesting: 1},
+	}
+	if len(fn.CognitiveIncrements) != len(want) {
+		t.Fatalf("IN-3: increments = %v, want %v", fn.CognitiveIncrements, want)
+	}
+	for i, inc := range fn.CognitiveIncrements {
+		if inc != want[i] {
+			t.Errorf("IN-3 IN-4: increment %d = %+v, want %+v", i, inc, want[i])
+		}
+	}
+}

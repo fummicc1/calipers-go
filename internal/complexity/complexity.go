@@ -45,15 +45,19 @@ func Analyze(pkg *load.Package) []Function {
 		}
 	}
 
+	recursive := recursiveFuncs(pkg, decls)
 	functions := make([]Function, 0, len(decls))
 	for _, fn := range decls {
 		cyclomaticIncrements := cyclomatic(pkg, fn)
+		cognitiveIncrements := cognitive(pkg, fn, recursive[fn])
 		functions = append(functions, Function{
 			Name:                 displayName(pkg, fn),
 			Package:              pkg.Path,
 			Pos:                  pkg.Position(fn.Pos()),
 			Cyclomatic:           cyclomaticBase + total(cyclomaticIncrements),
 			CyclomaticIncrements: cyclomaticIncrements,
+			Cognitive:            total(cognitiveIncrements),
+			CognitiveIncrements:  cognitiveIncrements,
 		})
 	}
 	return functions
