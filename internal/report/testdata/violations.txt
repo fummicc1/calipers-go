@@ -1,0 +1,31 @@
+FUNCTIONS
+   FUNCTION          CYCLOMATIC  COGNITIVE  POSITION
+!  Tangled           12          19         tangled.go:3
+   Simple            1           0          tangled.go:34
+   Mixed.Increment   1           0          types.go:10
+   Mixed.Reset       1           0          types.go:11
+   Mixed.Rename      1           0          types.go:12
+   Mixed.Shout       1           0          types.go:13
+   Focused.Add       1           0          types.go:17
+   Focused.Subtract  1           0          types.go:18
+   Point.GetX        1           0          types.go:22
+   Point.GetY        1           0          types.go:23
+   Catalog.Add       1           0          types.go:27
+   Catalog.Len       1           0          types.go:28
+   Standalone        1           0          isolated/isolated.go:3
+
+TYPES
+   TYPE     LCOM4  CBO  POSITION
+!  Mixed    2      0    types.go:5
+   Focused  1      0    types.go:15
+   Point    -      0    types.go:20
+!  Catalog  1      1    types.go:25
+   Record   -      0    store/store.go:3
+
+PACKAGES
+   PACKAGE                          CA  CE  CE(EXT)  I     A     D
+!  example.com/violations           0   1   0        1.00  0.00  0.00
+   example.com/violations/isolated  0   0   0        -     -     -
+   example.com/violations/store     1   0   0        0.00  0.00  1.00
+
+5 violations

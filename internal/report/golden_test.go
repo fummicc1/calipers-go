@@ -177,3 +177,45 @@ func TestJSONPositionsAreRelative(t *testing.T) {
 		}
 	}
 }
+
+func renderTable(t *testing.T) string {
+	t.Helper()
+	m := measure(t)
+	var buf bytes.Buffer
+	if err := report.WriteTable(&buf, m.result, m.violations, m.thresholds); err != nil {
+		t.Fatalf("WriteTable: %v", err)
+	}
+	return buf.String()
+}
+
+func TestTableMatchesGolden(t *testing.T) {
+	compareGolden(t, goldenTable, []byte(renderTable(t)))
+}
+
+func TestTableMarksViolationsAndMissingValues(t *testing.T) {
+	tests := []struct {
+		id     string
+		prefix string
+		want   string
+	}{
+		{id: "RP-2 violating function", prefix: "!  Tangled ", want: "tangled.go:3"},
+		{id: "RP-2 function within thresholds", prefix: "   Simple ", want: "tangled.go:34"},
+		{id: "RP-2 violating type", prefix: "!  Mixed ", want: "types.go:5"},
+		{id: "RP-3 unmeasured LCOM4", prefix: "   Point ", want: " -  "},
+		{id: "RP-3 package without values", prefix: "   example.com/violations/isolated ", want: "-     -     -"},
+	}
+	lines := strings.Split(renderTable(t), "\n")
+	for _, tt := range tests {
+		t.Run(tt.id, func(t *testing.T) {
+			for _, line := range lines {
+				if strings.HasPrefix(line, tt.prefix) {
+					if !strings.Contains(line, tt.want) {
+						t.Errorf("line %q does not contain %q", line, tt.want)
+					}
+					return
+				}
+			}
+			t.Errorf("no line starts with %q", tt.prefix)
+		})
+	}
+}
