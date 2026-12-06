@@ -300,6 +300,18 @@ go -C tools/oracle test ./...
 
 `tools/oracle` is a separate module that compares calipers with gocyclo and gocognit. It keeps the two tools out of the dependencies of calipers, which are limited to `golang.org/x/tools`.
 
+### Examples
+
+`examples/examples.json` pins one commit of each of three open-source projects: [spf13/cobra](https://github.com/spf13/cobra), [cli/cli](https://github.com/cli/cli), and [microsoft/typescript-go](https://github.com/microsoft/typescript-go). The test below fetches each commit, runs calipers on it, and compares a summary of the report with `examples/testdata/<name>.json`. The summary holds the number of packages, functions, and types, the number of violations of each metric, the types reported for LCOM4, and the five functions with the highest complexity.
+
+```sh
+go test -tags examples -timeout 30m ./examples/
+```
+
+The test needs network access, and it measures the code as built for `linux/amd64` so that the result does not depend on the machine. Set `CALIPERS_EXAMPLES_DIR` to a directory to keep the checkouts between runs. After a change that is meant to alter the results, add `-update` to rewrite the summaries, and review the difference before committing it.
+
+The sources of the projects are not part of this repository. CI runs cobra and cli on every push, and all three once a week.
+
 ## License
 
 [MIT](LICENSE)

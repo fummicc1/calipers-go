@@ -1,0 +1,17 @@
+[
+  {
+    "name": "cobra",
+    "repository": "https://github.com/spf13/cobra",
+    "commit": "adbc8813901bba65827259daa8e22ff94ec1f30e"
+  },
+  {
+    "name": "cli",
+    "repository": "https://github.com/cli/cli",
+    "commit": "a2e5290fb623f189fd78b631d755e295a454ee42"
+  },
+  {
+    "name": "typescript-go",
+    "repository": "https://github.com/microsoft/typescript-go",
+    "commit": "89d5d5b2849a0db0957065889ca58536fa6d2e4a"
+  }
+]

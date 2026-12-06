@@ -1,0 +1,32 @@
+name: Examples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+      # typescript-go takes several minutes, so pushes and pull requests skip it.
+      - name: Select the examples
+        id: select
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "pattern=TestExamples" >> "$GITHUB_OUTPUT"
+          else
+            echo "pattern=TestExamples/(cobra|cli)\$" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Measure the pinned projects
+        run: go test -tags examples -timeout 30m -run '${{ steps.select.outputs.pattern }}' -v ./examples/

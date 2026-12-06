@@ -1,0 +1,63 @@
+{
+  "repository": "https://github.com/cli/cli",
+  "commit": "a2e5290fb623f189fd78b631d755e295a454ee42",
+  "packages": 331,
+  "functions": 3554,
+  "types": 1162,
+  "typesWithLCOM4": 105,
+  "violations": {
+    "cognitive": 317,
+    "cyclomatic": 374,
+    "lcom4": 4
+  },
+  "lcom4Violations": [
+    "github.com/cli/cli/v2/api.PullRequest",
+    "github.com/cli/cli/v2/internal/config.AuthConfig",
+    "github.com/cli/cli/v2/pkg/cmd/issue/artifact/client.artifactClient",
+    "github.com/cli/cli/v2/pkg/cmd/run/view.zipLogMap"
+  ],
+  "topCyclomatic": [
+    {
+      "function": "github.com/cli/cli/v2/pkg/cmd/release/create.createRun",
+      "value": 86
+    },
+    {
+      "function": "github.com/cli/cli/v2/pkg/cmd/extension.NewCmdExtension",
+      "value": 75
+    },
+    {
+      "function": "github.com/cli/cli/v2/pkg/cmd/pr/create.createRun",
+      "value": 68
+    },
+    {
+      "function": "github.com/cli/cli/v2/pkg/cmd/skills/update.updateRun",
+      "value": 67
+    },
+    {
+      "function": "github.com/cli/cli/v2/pkg/cmd/issue/create.createRun",
+      "value": 65
+    }
+  ],
+  "topCognitive": [
+    {
+      "function": "github.com/cli/cli/v2/pkg/cmd/extension.NewCmdExtension",
+      "value": 238
+    },
+    {
+      "function": "github.com/cli/cli/v2/pkg/cmd/release/create.createRun",
+      "value": 151
+    },
+    {
+      "function": "github.com/cli/cli/v2/pkg/cmd/repo/fork.forkRun",
+      "value": 145
+    },
+    {
+      "function": "github.com/cli/cli/v2/pkg/cmd/issue/create.createRun",
+      "value": 139
+    },
+    {
+      "function": "github.com/cli/cli/v2/pkg/cmd/agent-task/shared.renderLogEntry",
+      "value": 123
+    }
+  ]
+}

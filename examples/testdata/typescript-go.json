@@ -1,0 +1,70 @@
+{
+  "repository": "https://github.com/microsoft/typescript-go",
+  "commit": "89d5d5b2849a0db0957065889ca58536fa6d2e4a",
+  "packages": 105,
+  "functions": 12108,
+  "types": 1583,
+  "typesWithLCOM4": 304,
+  "violations": {
+    "cognitive": 1069,
+    "cyclomatic": 1235,
+    "lcom4": 11
+  },
+  "lcom4Violations": [
+    "github.com/microsoft/typescript-go/internal/api.MessagePackProtocol",
+    "github.com/microsoft/typescript-go/internal/api.snapshotData",
+    "github.com/microsoft/typescript-go/internal/ast.Diagnostic",
+    "github.com/microsoft/typescript-go/internal/ast.Node",
+    "github.com/microsoft/typescript-go/internal/checker.Checker",
+    "github.com/microsoft/typescript-go/internal/execute/incremental.BuildInfo",
+    "github.com/microsoft/typescript-go/internal/execute/incremental.Program",
+    "github.com/microsoft/typescript-go/internal/printer.EmitContext",
+    "github.com/microsoft/typescript-go/internal/project.autoImportRegistryCloneHost",
+    "github.com/microsoft/typescript-go/internal/project.watchRegistry",
+    "github.com/microsoft/typescript-go/internal/project/logging.logger"
+  ],
+  "topCyclomatic": [
+    {
+      "function": "github.com/microsoft/typescript-go/internal/ls.LanguageService.getCompletionData",
+      "value": 312
+    },
+    {
+      "function": "github.com/microsoft/typescript-go/internal/checker.Relater.structuredTypeRelatedToWorker",
+      "value": 229
+    },
+    {
+      "function": "github.com/microsoft/typescript-go/internal/checker.Checker.checkGrammarModifiers",
+      "value": 193
+    },
+    {
+      "function": "github.com/microsoft/typescript-go/internal/compiler.Program.verifyCompilerOptions",
+      "value": 157
+    },
+    {
+      "function": "github.com/microsoft/typescript-go/internal/checker.getExistingNodeTreeVisitor",
+      "value": 148
+    }
+  ],
+  "topCognitive": [
+    {
+      "function": "github.com/microsoft/typescript-go/internal/ls.LanguageService.getCompletionData",
+      "value": 660
+    },
+    {
+      "function": "github.com/microsoft/typescript-go/internal/checker.Relater.structuredTypeRelatedToWorker",
+      "value": 464
+    },
+    {
+      "function": "github.com/microsoft/typescript-go/internal/ls.getQuickInfoAndDeclarationAtLocation",
+      "value": 323
+    },
+    {
+      "function": "github.com/microsoft/typescript-go/internal/scanner.Scanner.Scan",
+      "value": 321
+    },
+    {
+      "function": "github.com/microsoft/typescript-go/internal/checker.Checker.checkGrammarModifiers",
+      "value": 317
+    }
+  ]
+}

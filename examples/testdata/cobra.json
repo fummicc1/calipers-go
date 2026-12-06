@@ -1,0 +1,57 @@
+{
+  "repository": "https://github.com/spf13/cobra",
+  "commit": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+  "packages": 2,
+  "functions": 269,
+  "types": 15,
+  "typesWithLCOM4": 1,
+  "violations": {
+    "cognitive": 13,
+    "cyclomatic": 15
+  },
+  "lcom4Violations": [],
+  "topCyclomatic": [
+    {
+      "function": "github.com/spf13/cobra.Command.getCompletions",
+      "value": 54
+    },
+    {
+      "function": "github.com/spf13/cobra.Command.execute",
+      "value": 37
+    },
+    {
+      "function": "github.com/spf13/cobra.defaultUsageFunc",
+      "value": 26
+    },
+    {
+      "function": "github.com/spf13/cobra.Command.InitDefaultCompletionCmd",
+      "value": 21
+    },
+    {
+      "function": "github.com/spf13/cobra.Command.ExecuteC",
+      "value": 18
+    }
+  ],
+  "topCognitive": [
+    {
+      "function": "github.com/spf13/cobra.Command.getCompletions",
+      "value": 118
+    },
+    {
+      "function": "github.com/spf13/cobra.Command.execute",
+      "value": 60
+    },
+    {
+      "function": "github.com/spf13/cobra.defaultUsageFunc",
+      "value": 53
+    },
+    {
+      "function": "github.com/spf13/cobra.Command.enforceFlagGroupsForCompletion",
+      "value": 37
+    },
+    {
+      "function": "github.com/spf13/cobra.checkIfFlagCompletion",
+      "value": 31
+    }
+  ]
+}
